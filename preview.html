@@ -1,394 +1,692 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>into-loared — UI Preview</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Inter, system-ui, sans-serif; }
+    :root {
+      --bg-0: #060607;
+      --bg-1: #0d0d0f;
+      --bg-2: #131316;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-2: rgba(255, 255, 255, 0.14);
+      --text: #ededf0;
+      --muted: #8b8b95;
+      --dim: #5a5a63;
+      --accent: #e7e7ec;
+      --gold: #d6c27a;
+      --ok: #7fd4a0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
-      min-height: 100vh;
+      font-family: "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif;
+      background: var(--bg-0);
+      color: var(--text);
       display: grid;
       place-items: center;
-      background:
-        radial-gradient(60% 60% at 50% 45%, #1d4ed8 0%, #0b1942 42%, #040712 100%);
-      color: #f3f4f6;
       padding: 24px;
+      -webkit-font-smoothing: antialiased;
     }
+    button, input { font: inherit; color: inherit; }
+    svg { display: block; }
+    .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ---------- Window ---------- */
     .window {
-      width: 900px;
+      width: 960px;
       max-width: 100%;
-      height: 540px;
-      border-radius: 16px;
-      background:
-        radial-gradient(circle at 26% 10%, rgba(255,255,255,0.07), transparent 45%),
-        linear-gradient(125deg, #27282b 0%, #17181a 48%, #09090b 100%);
-      border: 1px solid rgba(255,255,255,0.12);
-      box-shadow: 0 32px 90px rgba(0,0,0,0.65);
+      height: 600px;
+      max-height: 100%;
+      border-radius: var(--radius);
+      background: var(--bg-1);
+      border: 1px solid var(--line-2);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
       overflow: hidden;
       position: relative;
       display: flex;
+      flex-direction: column;
     }
-    .win-controls {
-      position: absolute;
-      top: 14px;
-      right: 16px;
+    .titlebar {
+      height: 38px;
+      flex: none;
       display: flex;
-      gap: 14px;
-      z-index: 10;
-      color: #a1a1aa;
-      font-size: 16px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-1);
       user-select: none;
     }
-    .win-controls span { cursor: pointer; transition: color .15s; }
-    .win-controls span:hover { color: #fff; }
-    /* Sign in */
+    .brand { font-size: 12px; color: var(--muted); letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+    .brand b { color: var(--text); font-weight: 600; }
+    .wc { display: flex; gap: 2px; }
+    .wc button {
+      width: 40px; height: 28px; border: 0; background: transparent; color: var(--muted);
+      border-radius: 6px; cursor: pointer; display: grid; place-items: center;
+    }
+    .wc button:hover { background: rgba(255,255,255,.06); color: var(--text); }
+    .wc button.close:hover { background: #b4232f; color: #fff; }
+    .body { flex: 1; min-height: 0; position: relative; }
+
+    /* ---------- Sign in ---------- */
     .signin {
-      width: 100%;
-      height: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      align-items: center;
-      padding: 48px 56px;
+      position: absolute; inset: 0;
+      display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+      padding: 40px 64px;
+      transition: opacity .3s, transform .3s;
+    }
+    .signin.hide { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .signin h1 { font-size: 30px; font-weight: 650; letter-spacing: -.01em; margin-bottom: 30px; }
+    .form { width: 300px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+    .field label a { color: var(--muted); text-decoration: none; }
+    .field label a:hover { color: var(--text); }
+    .input {
       position: relative;
     }
-    .signin h1 { font-size: 28px; font-weight: 700; margin-bottom: 28px; }
-    .field { margin-bottom: 16px; max-width: 300px; }
-    .field-head { display: flex; justify-content: space-between; font-size: 12px; color: #a1a1aa; margin-bottom: 6px; }
-    .field-head a { color: #a1a1aa; text-decoration: none; }
-    .field-head a:hover { color: #e4e4e7; }
-    .input-wrap { position: relative; }
-    input {
-      width: 100%;
-      padding: 11px 38px 11px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(255,255,255,0.03);
-      color: #fff;
-      outline: none;
-      font-size: 13px;
+    .input input {
+      width: 100%; height: 42px; padding: 0 40px 0 14px;
+      border-radius: 10px; border: 1px solid var(--line-2);
+      background: rgba(255,255,255,.025); outline: none; font-size: 13.5px;
+      transition: border-color .15s, background .15s;
     }
-    input:focus { border-color: rgba(255,255,255,0.35); }
-    .eye {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      cursor: pointer;
-      color: #a1a1aa;
-      font-size: 14px;
+    .input input::placeholder { color: var(--dim); }
+    .input input:focus { border-color: rgba(255,255,255,.4); background: rgba(255,255,255,.04); }
+    .input input.err { border-color: #e5484d; }
+    .input .eye {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; border: 0; background: transparent; color: var(--muted);
+      border-radius: 8px; cursor: pointer; display: grid; place-items: center;
     }
+    .input .eye:hover { color: var(--text); background: rgba(255,255,255,.05); }
+    .err-msg { font-size: 11.5px; color: #e5484d; height: 14px; margin-top: 6px; }
     .btn-primary {
-      width: 100%;
-      max-width: 300px;
-      margin-top: 8px;
-      padding: 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: #0d0d10;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform .12s, background .15s, border-color .15s;
+      width: 100%; height: 44px; margin-top: 6px;
+      border-radius: 999px; border: 1px solid var(--line-2);
+      background: #f1f1f4; color: #0b0b0d; font-weight: 600; cursor: pointer;
+      transition: background .15s, transform .08s, box-shadow .2s;
     }
-    .btn-primary:hover { background: #18181c; border-color: rgba(255,255,255,0.35); }
-    .signin-foot { max-width: 300px; text-align: center; margin-top: 16px; font-size: 11.5px; color: #8c8c96; }
-    .signin-foot a { color: #d4d4d8; text-decoration: underline; cursor: pointer; }
-    .planet-wrap { display: grid; place-items: center; }
-    canvas#planet { width: 380px; height: 380px; }
+    .btn-primary:hover { background: #fff; box-shadow: 0 0 26px rgba(255,255,255,.12); }
+    .btn-primary:active { transform: scale(.985); }
+    .btn-primary:disabled { opacity: .6; cursor: default; box-shadow: none; }
+    .foot { margin-top: 18px; font-size: 12px; color: var(--muted); text-align: center; }
+    .foot a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line-2); cursor: pointer; }
+    .planet-wrap { display: grid; place-items: center; height: 100%; }
+    #planet { width: 400px; height: 400px; }
 
-    /* App shell */
-    .shell { display: none; width: 100%; height: 100%; }
+    /* ---------- App shell ---------- */
+    .shell {
+      position: absolute; inset: 0;
+      display: flex;
+      opacity: 0; pointer-events: none; transform: translateY(8px);
+      transition: opacity .3s, transform .3s;
+    }
+    .shell.show { opacity: 1; pointer-events: auto; transform: none; }
     .sidebar {
-      width: 60px;
-      background: rgba(255,255,255,0.03);
-      border-right: 1px solid rgba(255,255,255,0.07);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px 0;
-      gap: 14px;
+      width: 66px; flex: none;
+      border-right: 1px solid var(--line);
+      background: var(--bg-0);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 14px 0; gap: 8px;
     }
-    .logo { font-size: 20px; margin-bottom: 18px; color: #fff; opacity: .9; }
-    .nav-btn {
-      width: 38px; height: 38px; border-radius: 12px;
-      display: grid; place-items: center; cursor: pointer;
-      color: #9ca3af; font-size: 17px; transition: .15s;
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px; margin-bottom: 14px;
+      display: grid; place-items: center; border: 1px solid var(--line-2);
+      background: radial-gradient(circle at 35% 30%, #2a2a30, #0c0c0e);
     }
-    .nav-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
-    .nav-btn.active { background: #f4f4f5; color: #111; }
+    .logo i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--text); position: relative; display: block; }
+    .logo i::after { content: ""; position: absolute; left: -4px; right: -4px; top: 4px; height: 1.5px; background: var(--text); transform: rotate(-18deg); border-radius: 2px; }
+    .nav {
+      width: 42px; height: 42px; border-radius: 12px; border: 0; background: transparent;
+      color: var(--muted); cursor: pointer; display: grid; place-items: center; position: relative;
+      transition: background .15s, color .15s;
+    }
+    .nav:hover { background: rgba(255,255,255,.06); color: var(--text); }
+    .nav.active { background: var(--accent); color: #0b0b0d; }
+    .nav[data-tip]::after {
+      content: attr(data-tip); position: absolute; left: 54px; top: 50%; transform: translateY(-50%);
+      background: #1c1c21; border: 1px solid var(--line-2); color: var(--text);
+      font-size: 11.5px; padding: 4px 8px; border-radius: 6px; white-space: nowrap;
+      opacity: 0; pointer-events: none; transition: opacity .12s;
+    }
+    .nav:hover::after { opacity: 1; }
     .spacer { flex: 1; }
-    .content { flex: 1; display: flex; flex-direction: column; }
+
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      height: 50px;
-      padding: 0 24px;
-      display: flex;
-      align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-      font-size: 15px;
-      font-weight: 600;
+      height: 56px; flex: none; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line);
     }
-    .view { flex: 1; padding: 24px; display: none; flex-direction: column; }
+    .crumb { font-size: 13px; color: var(--muted); }
+    .crumb b { color: var(--text); font-weight: 600; }
+    .pill {
+      font-size: 11px; color: var(--muted); padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--line-2);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(127,212,160,.3); }
+    .view { display: none; flex: 1; min-height: 0; padding: 26px 28px; flex-direction: column; animation: fade .25s ease; }
     .view.active { display: flex; }
-    .view-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .view-title { font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    .badge { font-size: 11px; color: #a1a1aa; }
-    .grid-dash { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; flex: 1; }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .view-title { font-size: 22px; font-weight: 650; letter-spacing: -.01em; margin-bottom: 4px; }
+    .view-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 22px; }
+
     .card {
-      background: rgba(255,255,255,0.035);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 14px;
-      padding: 16px;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
     }
-    .stat-label { font-size: 11.5px; color: #9ca3af; margin-bottom: 8px; }
-    .stat-val { font-size: 22px; font-weight: 700; }
-    .eff-card { display: flex; align-items: center; gap: 26px; padding: 20px; }
-    .ring {
-      width: 116px; height: 116px; border-radius: 50%;
-      background: conic-gradient(#c8b46a 0 71%, rgba(255,255,255,0.1) 71% 100%);
-      display: grid; place-items: center;
-    }
-    .ring-in {
-      width: 92px; height: 92px; border-radius: 50%;
-      background: #17181b; display: flex; flex-direction: column;
+    .label { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+    .big { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
+    /* Dashboard */
+    .dash { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+    .col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .eff { display: flex; align-items: center; gap: 24px; flex: 1; }
+    .ring { position: relative; width: 124px; height: 124px; flex: none; }
+    .ring svg { transform: rotate(-90deg); }
+    .ring .track { stroke: rgba(255,255,255,.08); }
+    .ring .fg { stroke: var(--accent); transition: stroke-dashoffset 1s ease; }
+    .ring .c {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center;
     }
-    .ring-in small { color: #9ca3af; font-size: 11px; }
-    .ring-in strong { font-size: 22px; }
-    .news-item { margin-top: 16px; }
-    .news-item small { color: #9ca3af; font-size: 11px; display: block; margin-bottom: 2px; }
-    .news-item span { font-size: 14px; font-weight: 600; }
-    .bottom-bar {
-      margin-top: auto;
-      padding-top: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .ring .c small { font-size: 10.5px; color: var(--muted); }
+    .ring .c strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+    .legend { display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; color: var(--muted); }
+    .legend div { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-width: 170px; }
+    .legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 8px; background: var(--accent); }
+    .news { flex: 1; display: flex; flex-direction: column; }
+    .news h3 { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .news-item {
+      padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px;
     }
-    .sub-info strong { font-size: 13px; display: block; }
-    .sub-info span { font-size: 11px; color: #9ca3af; }
+    .news-item:hover span.t { color: #fff; }
+    .news-item small { font-size: 10.5px; color: var(--gold); text-transform: uppercase; letter-spacing: .06em; }
+    .news-item span.t { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .news-item span.d { font-size: 11.5px; color: var(--muted); }
+    .dash-foot {
+      margin-top: 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .sub strong { display: block; font-size: 13.5px; font-weight: 600; }
+    .sub span { font-size: 11.5px; color: var(--muted); }
     .btn-launch {
-      padding: 11px 52px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.28);
-      background: #111114;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-      transition: .15s;
+      min-width: 220px; height: 46px; padding: 0 28px;
+      border-radius: 999px; border: 1px solid var(--line-2);
+      background: #17171b; color: var(--text); font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: background .15s, box-shadow .2s, color .2s;
     }
-    .btn-launch:hover { background: #1d1d22; box-shadow: 0 0 22px rgba(255,255,255,0.12); }
-    .profile-head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+    .btn-launch:hover { background: #1f1f25; box-shadow: 0 0 24px rgba(255,255,255,.1); }
+    .btn-launch.run { background: transparent; color: var(--ok); border-color: rgba(127,212,160,.35); }
+    .btn-launch.busy { pointer-events: none; color: var(--muted); }
+    .progress { width: 100%; height: 3px; border-radius: 3px; background: rgba(255,255,255,.07); overflow: hidden; margin-top: 10px; display: none; }
+    .progress.show { display: block; }
+    .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .35s ease; }
+
+    /* Modules */
+    .mods { display: flex; flex-direction: column; gap: 10px; max-width: 720px; }
+    .mod { display: flex; align-items: center; gap: 16px; padding: 16px 18px; }
+    .mod-ico {
+      width: 38px; height: 38px; border-radius: 10px; flex: none; display: grid; place-items: center;
+      border: 1px solid var(--line-2); color: var(--text); background: rgba(255,255,255,.03);
+    }
+    .mod-info { flex: 1; min-width: 0; }
+    .mod-info strong { font-size: 13.5px; font-weight: 600; }
+    .mod-info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .ver { font-size: 11px; color: var(--dim); margin-right: 8px; font-variant-numeric: tabular-nums; }
+    .switch {
+      width: 40px; height: 22px; border-radius: 999px; border: 1px solid var(--line-2);
+      background: rgba(255,255,255,.04); position: relative; cursor: pointer; flex: none; transition: background .2s;
+    }
+    .switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--muted); transition: transform .2s, background .2s;
+    }
+    .switch.on { background: var(--accent); border-color: var(--accent); }
+    .switch.on::after { transform: translateX(18px); background: #0b0b0d; }
+
+    /* Profile */
+    .profile { display: grid; grid-template-columns: 240px 1fr; gap: 14px; max-width: 880px; }
+    .avatar-card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
     .avatar {
-      width: 60px; height: 60px; border-radius: 50%;
-      background: #3f3f46; display: grid; place-items: center; font-size: 26px;
+      width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 28px; font-weight: 650; border: 1px solid var(--line-2);
+      background: radial-gradient(circle at 35% 30%, #32323a, #111114);
     }
-    .kv {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.08);
-      font-size: 13px;
+    .avatar-card .name { font-size: 16px; font-weight: 600; }
+    .avatar-card .role { font-size: 11.5px; color: var(--muted); }
+    .kvs { padding: 6px 18px; }
+    .kv { display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 13px; }
+    .kv:first-child { border-top: 0; }
+    .kv .k { color: var(--muted); }
+    .kv .v { font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+    .kv .v.mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; color: #cfcfd6; }
+    .copy {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: transparent;
+      color: var(--muted); cursor: pointer; display: grid; place-items: center;
     }
-    .kv .k { color: #9ca3af; }
-    .kv .v { display: flex; align-items: center; gap: 10px; color: #e4e4e7; }
-    .copy-btn { cursor: pointer; opacity: .7; font-size: 13px; }
-    .copy-btn:hover { opacity: 1; }
-    .mod-card { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .mod-card p { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+    .copy:hover { color: var(--text); border-color: var(--line-2); background: rgba(255,255,255,.04); }
+    .profile-foot { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+    .btn-ghost {
+      height: 36px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-2);
+      background: transparent; color: var(--muted); cursor: pointer; font-size: 12.5px;
+    }
+    .btn-ghost:hover { color: var(--text); background: rgba(255,255,255,.04); }
+
     .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #18181b; border: 1px solid rgba(255,255,255,0.18);
+      position: absolute; bottom: 18px; left: 50%; transform: translate(-50%, 8px);
+      background: #1c1c21; border: 1px solid var(--line-2); color: var(--text);
       padding: 8px 16px; border-radius: 999px; font-size: 12px;
-      opacity: 0; transition: opacity .2s; pointer-events: none;
+      opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 20;
     }
-    .toast.show { opacity: 1; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    ::selection { background: rgba(255,255,255,.2); }
   </style>
 </head>
 <body>
-  <div class="window">
-    <div class="win-controls">
-      <span title="Minimize">—</span>
-      <span title="Close" onclick="toast('Окно закрывается только в нативной сборке')">×</span>
-    </div>
-
-    <!-- Sign in -->
-    <div class="signin" id="signinScreen">
-      <div>
-        <h1>Sign in</h1>
-        <div class="field">
-          <div class="field-head"><span>Username</span></div>
-          <input id="userInput" placeholder="Enter your username" />
-        </div>
-        <div class="field">
-          <div class="field-head"><span>Password</span><a href="#">Forgot password?</a></div>
-          <div class="input-wrap">
-            <input id="passInput" type="password" placeholder="Enter your password" />
-            <span class="eye" id="eyeBtn" title="Show/hide">👁</span>
-          </div>
-        </div>
-        <button class="btn-primary" id="loginBtn">Sign in</button>
-        <div class="signin-foot">Don't have an account?<br /><a>Sign up</a></div>
-      </div>
-      <div class="planet-wrap">
-        <canvas id="planet" width="420" height="420"></canvas>
+  <div class="window" id="window">
+    <div class="titlebar">
+      <div class="brand"><b>into-loared</b><span>· v0.1.0</span></div>
+      <div class="wc">
+        <button title="Minimize" aria-label="Minimize"><svg class="ico" viewBox="0 0 16 16"><path d="M3 8h10"/></svg></button>
+        <button class="close" title="Close" aria-label="Close" id="closeBtn"><svg class="ico" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
       </div>
     </div>
 
-    <!-- Main shell -->
-    <div class="shell" id="appShell">
-      <aside class="sidebar">
-        <div class="logo">◉</div>
-        <div class="nav-btn active" data-view="dash" title="Dashboard">⊞</div>
-        <div class="nav-btn" data-view="mods" title="Modules">▭</div>
-        <div class="spacer"></div>
-        <div class="nav-btn" data-view="profile" title="Profile">●</div>
-      </aside>
-      <main class="content">
-        <div class="topbar">into-loared</div>
-
-        <!-- Dashboard -->
-        <section class="view active" id="view-dash">
-          <div class="view-head">
-            <div class="view-title"><span style="color:#d4c06c">⚙</span> Workspace</div>
-            <span class="badge">Демо</span>
-          </div>
-          <div class="grid-dash">
-            <div>
-              <div class="stats-row">
-                <div class="card"><div class="stat-label">Время работы</div><div class="stat-val">37ч 40м</div></div>
-                <div class="card"><div class="stat-label">Запуски</div><div class="stat-val">348</div></div>
-                <div class="card"><div class="stat-label">Ошибки</div><div class="stat-val">14</div></div>
+    <div class="body">
+      <!-- Sign in -->
+      <section class="signin" id="signin">
+        <div>
+          <h1>Sign in</h1>
+          <form class="form" id="loginForm" autocomplete="off">
+            <div class="field">
+              <label for="user">Username</label>
+              <div class="input"><input id="user" placeholder="Enter your username" spellcheck="false" /></div>
+            </div>
+            <div class="field">
+              <label for="pass"><span>Password</span><a href="#" onclick="event.preventDefault();toast('Сброс пароля — через сайт')">Forgot password?</a></label>
+              <div class="input">
+                <input id="pass" type="password" placeholder="Enter your password" />
+                <button type="button" class="eye" id="eye" aria-label="Show password">
+                  <svg class="ico" viewBox="0 0 16 16"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8s-2.4 4.5-6.5 4.5S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>
+                </button>
               </div>
-              <div class="card eff-card">
-                <div class="ring"><div class="ring-in"><small>Успех</small><strong>96%</strong></div></div>
-                <div>
-                  <div class="stat-label">Стабильность</div>
-                  <div class="stat-val" style="font-size:28px;margin-bottom:10px">71%</div>
-                  <div style="font-size:12px;color:#9ca3af">● Профили &nbsp;&nbsp; ● Скрипты</div>
+            </div>
+            <div class="err-msg" id="err"></div>
+            <button class="btn-primary" id="loginBtn" type="submit">Sign in</button>
+            <div class="foot">Don't have an account? <a onclick="toast('Регистрация — через сайт')">Sign up</a></div>
+          </form>
+        </div>
+        <div class="planet-wrap"><canvas id="planet" width="800" height="800"></canvas></div>
+      </section>
+
+      <!-- Main shell -->
+      <section class="shell" id="shell">
+        <aside class="sidebar">
+          <div class="logo" title="into-loared"><i></i></div>
+          <button class="nav active" data-view="dash" data-tip="Workspace" aria-label="Workspace">
+            <svg class="ico" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+          </button>
+          <button class="nav" data-view="mods" data-tip="Modules" aria-label="Modules">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M8 1.8l5.5 3.1v6.2L8 14.2l-5.5-3.1V4.9z"/><path d="M8 8l5.5-3.1M8 8v6.2M8 8L2.5 4.9"/></svg>
+          </button>
+          <div class="spacer"></div>
+          <button class="nav" data-view="profile" data-tip="Profile" aria-label="Profile">
+            <svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.8"/><path d="M2.8 14c.9-2.6 2.9-4 5.2-4s4.3 1.4 5.2 4"/></svg>
+          </button>
+          <button class="nav" id="logoutBtn" data-tip="Sign out" aria-label="Sign out">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M6 2.5H3.5v11H6"/><path d="M9.5 5.5L12 8l-2.5 2.5M12 8H6"/></svg>
+          </button>
+        </aside>
+
+        <div class="main">
+          <div class="topbar">
+            <div class="crumb" id="crumb">into-loared / <b>Workspace</b></div>
+            <span class="pill ok" id="statusPill">Online</span>
+          </div>
+
+          <!-- Workspace -->
+          <div class="view active" id="view-dash">
+            <div class="view-title">Workspace</div>
+            <div class="view-sub">Статистика сессии и запуск</div>
+            <div class="dash">
+              <div class="col">
+                <div class="stats">
+                  <div class="card"><div class="label">Uptime</div><div class="big" id="stUp">0h 0m</div></div>
+                  <div class="card"><div class="label">Launches</div><div class="big" id="stLa">0</div></div>
+                  <div class="card"><div class="label">Errors</div><div class="big" id="stEr">0</div></div>
+                </div>
+                <div class="card eff">
+                  <div class="ring">
+                    <svg width="124" height="124" viewBox="0 0 124 124">
+                      <circle class="track" cx="62" cy="62" r="54" fill="none" stroke-width="7"/>
+                      <circle class="fg" id="ringFg" cx="62" cy="62" r="54" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
+                    </svg>
+                    <div class="c"><small>Success</small><strong id="ringVal">0%</strong></div>
+                  </div>
+                  <div style="flex:1">
+                    <div class="label">Stability</div>
+                    <div class="big" style="font-size:28px;margin-bottom:14px" id="stab">0%</div>
+                    <div class="legend">
+                      <div><span><i class="dot"></i>Profiles</span><b>12 / 14</b></div>
+                      <div><span><i class="dot" style="background:var(--dim)"></i>Scripts</span><b>7 / 9</b></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col">
+                <div class="card news">
+                  <h3>News</h3>
+                  <div class="news-item" data-n="0"><small>Update</small><span class="t">Новый интерфейс</span><span class="d">Обновлённый стиль и Sign in</span></div>
+                  <div class="news-item" data-n="1"><small>Fix</small><span class="t">Авторизация</span><span class="d">Стабильнее вход на слабых ПК</span></div>
+                  <div class="news-item" data-n="2"><small>News</small><span class="t">Меню профиля</span><span class="d">Копирование UID и HWID в 1 клик</span></div>
                 </div>
               </div>
             </div>
-            <div class="card">
-              <strong style="font-size:14px">Новости</strong>
-              <div class="news-item"><small>Обновление</small><span>Интерфейс</span></div>
-              <div class="news-item"><small>Исправление</small><span>Авторизация</span></div>
-              <div class="news-item"><small>Новости</small><span>Меню профиля</span></div>
+
+            <div class="dash-foot">
+              <div class="sub"><strong>∞ Lifetime</strong><span id="roleLine">Role · User</span></div>
+              <button class="btn-launch" id="launchBtn">Launch</button>
+            </div>
+            <div class="progress" id="prog"><i></i></div>
+          </div>
+
+          <!-- Modules -->
+          <div class="view" id="view-mods">
+            <div class="view-title">Modules</div>
+            <div class="view-sub">Включай и выключай модули перед запуском</div>
+            <div class="mods" id="modsList"></div>
+          </div>
+
+          <!-- Profile -->
+          <div class="view" id="view-profile">
+            <div class="view-title">Profile</div>
+            <div class="view-sub">Данные аккаунта и устройства</div>
+            <div class="profile">
+              <div class="card avatar-card">
+                <div class="avatar" id="avatar">?</div>
+                <div class="name" id="pName">Guest</div>
+                <div class="role">Lifetime · User</div>
+              </div>
+              <div class="card kvs">
+                <div class="kv"><span class="k">Username</span><span class="v" id="pUser">—</span><button class="copy" data-copy="pUser" aria-label="Copy username"><svg class="ico" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H11"/></svg></button></div>
+                <div class="kv"><span class="k">UID</span><span class="v mono" id="pUid">—</span><button class="copy" data-copy="pUid" aria-label="Copy UID"><svg class="ico" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H11"/></svg></button></div>
+                <div class="kv"><span class="k">Operating system</span><span class="v">Windows 11 Pro 26H1 (28000.1836)</span><span></span></div>
+                <div class="kv"><span class="k">HWID</span><span class="v mono" id="pHwid">—</span><button class="copy" data-copy="pHwid" aria-label="Copy HWID"><svg class="ico" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H11"/></svg></button></div>
+              </div>
             </div>
           </div>
-          <div class="bottom-bar">
-            <div class="sub-info"><strong>∞ Lifetime</strong><span>Role / User</span></div>
-            <button class="btn-launch" id="launchBtn">Launch</button>
-          </div>
-        </section>
-
-        <!-- Modules -->
-        <section class="view" id="view-mods">
-          <div class="view-head"><div class="view-title">Modules</div></div>
-          <div class="card mod-card">
-            <div><strong>App Launcher</strong><p>Запуск программ и профилей в 1 клик</p></div>
-            <span class="badge">v1.0.0</span>
-          </div>
-          <div class="card mod-card">
-            <div><strong>System Monitor</strong><p>CPU, RAM, температура и сеть в трее</p></div>
-            <span class="badge">v0.4.2</span>
-          </div>
-          <div class="card mod-card">
-            <div><strong>Script Runner</strong><p>Запуск PowerShell / Python / .exe скриптов</p></div>
-            <span class="badge">v0.2.1</span>
-          </div>
-        </section>
-
-        <!-- Profile -->
-        <section class="view" id="view-profile">
-          <div class="view-head"><div class="view-title">Profile</div></div>
-          <div class="card">
-            <div class="profile-head">
-              <div class="avatar">●</div>
-              <strong style="font-size:18px" id="profileName">Account 1</strong>
-            </div>
-            <div class="kv"><span class="k">Username</span><span class="v"><span id="profileUser">1</span><span class="copy-btn" onclick="copyText('profileUser')">⧉</span></span></div>
-            <div class="kv"><span class="k">UID</span><span class="v"><span id="profileUid">1</span><span class="copy-btn" onclick="copyText('profileUid')">⧉</span></span></div>
-            <div class="kv"><span class="k">Windows Version</span><span class="v">Windows 11 Pro 26H1 (28000.1836)</span></div>
-            <div class="kv"><span class="k">HWID</span><span class="v"><span id="profileHwid">7b5eb1fd9b39344a7e55a294d8ed19fe520435fe3604d1a686e6132c8a7df5d4</span><span class="copy-btn" onclick="copyText('profileHwid')">⧉</span></span></div>
-          </div>
-        </section>
-      </main>
+        </div>
+      </section>
     </div>
+    <div class="toast" id="toast"></div>
   </div>
-  <div class="toast" id="toast"></div>
 
   <script>
-    // Draw dot-matrix planet
-    const c = document.getElementById('planet');
-    const ctx = c.getContext('2d');
-    const cx = 210, cy = 215, R = 115;
-    for (let y = -R; y <= R; y += 7) {
-      for (let x = -R; x <= R; x += 7) {
-        const d = Math.hypot(x, y);
-        if (d <= R) {
-          const light = (x * -0.45 + y * -0.55) / R;
-          const a = Math.max(0.08, Math.min(0.82, 0.32 + light * 0.55));
-          ctx.fillStyle = `rgba(210,214,224,${a})`;
-          ctx.beginPath();
-          ctx.arc(cx + x, cy + y, 1.8, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    }
-    for (let r = 0; r < 6; r++) {
-      const rx = R * (1.38 + r * 0.055), ry = R * (0.26 + r * 0.015);
-      for (let i = 0; i < 160; i++) {
-        const t = (i / 160) * Math.PI * 2;
-        const px = Math.cos(t) * rx, py = Math.sin(t) * ry;
-        const rot = -0.36;
-        const dx = px * Math.cos(rot) - py * Math.sin(rot);
-        const dy = px * Math.sin(rot) + py * Math.cos(rot);
-        ctx.fillStyle = `rgba(215,219,230,${0.18 + (r % 2) * 0.14})`;
-        ctx.fillRect(cx + dx, cy + dy, 1.5, 1.5);
-      }
-    }
+  (() => {
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => document.querySelectorAll(s);
 
-    const toastEl = document.getElementById('toast');
+    /* ---------- Toast ---------- */
+    const toastEl = $('#toast');
+    let toastT;
     function toast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add('show');
-      clearTimeout(window._t);
-      window._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      clearTimeout(toastT);
+      toastT = setTimeout(() => toastEl.classList.remove('show'), 1700);
     }
-    function copyText(id) {
-      navigator.clipboard?.writeText(document.getElementById(id).textContent);
-      toast('Скопировано в буфер');
+    window.toast = toast;
+
+    /* ---------- Dot-matrix Saturn (cheap: pre-computed points, animated rotation) ---------- */
+    const cv = $('#planet');
+    const g = cv.getContext('2d');
+    const S = 800, CX = S / 2, CY = S / 2, R = 230, TILT = -0.38;
+    const sphere = [];
+    for (let y = -R; y <= R; y += 13) for (let x = -R; x <= R; x += 13) {
+      const d = Math.hypot(x, y);
+      if (d <= R) {
+        const z = Math.sqrt(R * R - d * d);
+        sphere.push({ x, y, z, kind: 0 });
+      }
     }
-
-    document.getElementById('eyeBtn').onclick = () => {
-      const inp = document.getElementById('passInput');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-    };
-
-    document.getElementById('loginBtn').onclick = () => {
-      const u = document.getElementById('userInput').value.trim() || 'Account 1';
-      document.getElementById('profileName').textContent = u;
-      document.getElementById('profileUser').textContent = u;
-      document.getElementById('signinScreen').style.display = 'none';
-      document.getElementById('appShell').style.display = 'flex';
-    };
-
-    document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('view-' + btn.dataset.view).classList.add('active');
-      };
+    const ring = [];
+    for (let r = 0; r < 5; r++) {
+      const rx = R * (1.42 + r * 0.075), ry = rx * 0.26;
+      const n = Math.floor(2 * Math.PI * rx / 12);
+      for (let i = 0; i < n; i++) {
+        const t = (i / n) * Math.PI * 2;
+        ring.push({ x: Math.cos(t) * rx, y: Math.sin(t) * ry, z: Math.sin(t) * ry * 0.4, kind: 1, band: r });
+      }
+    }
+    const all = sphere.concat(ring);
+    function rot(p, ang) {
+      // rotate around Y (spin) then tilt around Z
+      const cy = Math.cos(ang), sy = Math.sin(ang);
+      let x = p.x * cy + p.z * sy;
+      let z = -p.x * sy + p.z * cy;
+      const ct = Math.cos(TILT), st = Math.sin(TILT);
+      const y2 = p.y * ct - z * st;
+      const z2 = p.y * st + z * ct;
+      return { x: x, y: y2, z: z2 };
+    }
+    let angle = 0, last = 0, running = true;
+    function frame(ts) {
+      if (!running) return;
+      const dt = Math.min(64, ts - last); last = ts;
+      angle += dt * 0.00035;
+      g.clearRect(0, 0, S, S);
+      const light = { x: -0.5, y: -0.6, z: 0.62 };
+      for (const p of all) {
+        const q = rot(p, angle);
+        const sx = CX + q.x, sy = CY + q.y;
+        if (p.kind === 0) {
+          const nz = p.z / R;
+          const lum = Math.max(0, (p.x / R) * light.x + (p.y / R) * light.y + nz * light.z);
+          const a = 0.1 + lum * 0.85;
+          g.fillStyle = `rgba(232,234,240,${a.toFixed(3)})`;
+          g.fillRect(sx - 3.2, sy - 3.2, 6.4, 6.4);
+        } else {
+          const front = q.z >= 0;
+          const a = front ? 0.5 : 0.14;
+          g.fillStyle = `rgba(214,216,226,${a})`;
+          g.fillRect(sx - 2.2, sy - 2.2, 4.4, 4.4);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame((t) => { last = t; frame(t); });
+    // pause planet when not visible (saves CPU)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) running = false;
+      else { running = true; last = performance.now(); requestAnimationFrame(frame); }
     });
 
-    const launchBtn = document.getElementById('launchBtn');
-    let running = false;
-    launchBtn.onclick = () => {
-      running = !running;
-      launchBtn.textContent = running ? 'Running' : 'Launch';
-      toast(running ? 'Лоадер запущен (демо)' : 'Остановлено');
+    /* ---------- Sign in ---------- */
+    const storedUser = localStorage.getItem('il_user');
+    if (storedUser) $('#user').value = storedUser;
+
+    $('#eye').onclick = () => {
+      const i = $('#pass');
+      i.type = i.type === 'password' ? 'text' : 'password';
     };
+
+    $('#loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = $('#user').value.trim();
+      const p = $('#pass').value;
+      const err = $('#err');
+      $('#user').classList.toggle('err', !u);
+      $('#pass').classList.toggle('err', !p);
+      if (!u || !p) { err.textContent = 'Введите имя пользователя и пароль'; return; }
+      err.textContent = '';
+      const btn = $('#loginBtn');
+      btn.disabled = true; btn.textContent = 'Signing in…';
+      setTimeout(() => {
+        localStorage.setItem('il_user', u);
+        fillProfile(u);
+        $('#signin').classList.add('hide');
+        $('#shell').classList.add('show');
+        btn.disabled = false; btn.textContent = 'Sign in';
+        $('#pass').value = '';
+        runStats();
+      }, 650);
+    });
+
+    $('#logoutBtn').onclick = () => {
+      $('#shell').classList.remove('show');
+      $('#signin').classList.remove('hide');
+      toast('Вы вышли из аккаунта');
+    };
+    $('#closeBtn').onclick = () => toast('Закрытие доступно в нативной сборке');
+
+    /* ---------- Profile ---------- */
+    function hashHex(str) {
+      // deterministic demo hash (native build uses SHA-256 of the machine ID)
+      let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+      for (let i = 0; i < str.length; i++) {
+        h1 = Math.imul(h1 ^ str.charCodeAt(i), 16777619);
+        h2 = Math.imul(h2 ^ str.charCodeAt(i), 2654435761);
+      }
+      let out = '';
+      for (let i = 0; i < 4; i++) {
+        h1 = Math.imul(h1 ^ (h2 >>> 13), 16777619) >>> 0;
+        h2 = Math.imul(h2 ^ (h1 >>> 7), 2654435761) >>> 0;
+        out += (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+      }
+      return out;
+    }
+    function fillProfile(u) {
+      $('#pName').textContent = u;
+      $('#pUser').textContent = u;
+      $('#avatar').textContent = u.slice(0, 2).toUpperCase();
+      const uid = String(Math.abs(hashHex(u + 'uid').split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % 90000 + 10000);
+      $('#pUid').textContent = uid;
+      $('#pHwid').textContent = hashHex('hwid:' + u);
+    }
+    $$('.copy').forEach((b) => b.onclick = () => {
+      const txt = $('#' + b.dataset.copy).textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      toast('Скопировано в буфер');
+    });
+
+    /* ---------- Stats ---------- */
+    function countUp(el, to, fmt = (v) => v, dur = 900) {
+      const t0 = performance.now();
+      function step(t) {
+        const k = Math.min(1, (t - t0) / dur);
+        const e = 1 - Math.pow(1 - k, 3);
+        el.textContent = fmt(Math.round(to * e));
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function runStats() {
+      countUp($('#stUp'), 37 * 60 + 40, (m) => `${Math.floor(m / 60)}h ${m % 60}m`);
+      countUp($('#stLa'), 348);
+      countUp($('#stEr'), 14);
+      countUp($('#stab'), 71, (v) => v + '%');
+      countUp($('#ringVal'), 96, (v) => v + '%');
+      $('#ringFg').style.strokeDashoffset = String(339.3 * (1 - 0.96));
+    }
+
+    /* ---------- Navigation ---------- */
+    const titles = { dash: 'Workspace', mods: 'Modules', profile: 'Profile' };
+    $$('.nav[data-view]').forEach((btn) => btn.onclick = () => {
+      $$('.nav[data-view]').forEach((b) => b.classList.remove('active'));
+      $$('.view').forEach((v) => v.classList.remove('active'));
+      btn.classList.add('active');
+      $('#view-' + btn.dataset.view).classList.add('active');
+      $('#crumb').innerHTML = `into-loared / <b>${titles[btn.dataset.view]}</b>`;
+    });
+
+    $$('.news-item').forEach((n) => n.onclick = () => toast('Открыто: ' + n.querySelector('.t').textContent));
+
+    /* ---------- Modules ---------- */
+    const mods = [
+      { id: 'launcher', name: 'App Launcher', desc: 'Запуск программ и профилей в 1 клик', ver: 'v1.0.0', on: true,
+        icon: '<path d="M4 3h8l2 2v8H4z"/><path d="M7 7l2 1.5L7 10"/>' },
+      { id: 'monitor', name: 'System Monitor', desc: 'CPU, RAM, температура и сеть в трее', ver: 'v0.4.2', on: true,
+        icon: '<path d="M2 12h12"/><path d="M3 9l2.5-3 2 2 2-3 3.5 4"/>' },
+      { id: 'scripts', name: 'Script Runner', desc: 'Запуск PowerShell / Python / .exe скриптов', ver: 'v0.2.1', on: false,
+        icon: '<path d="M5.5 5L3 8l2.5 3M10.5 5L13 8l-2.5 3M9 4l-2 8"/>' }
+    ];
+    const saved = JSON.parse(localStorage.getItem('il_mods') || 'null');
+    if (saved) mods.forEach((m) => { if (m.id in saved) m.on = saved[m.id]; });
+    function renderMods() {
+      $('#modsList').innerHTML = mods.map((m) => `
+        <div class="card mod">
+          <div class="mod-ico"><svg class="ico" viewBox="0 0 16 16">${m.icon}</svg></div>
+          <div class="mod-info"><strong>${m.name}</strong><p>${m.desc}</p></div>
+          <span class="ver">${m.ver}</span>
+          <div class="switch ${m.on ? 'on' : ''}" data-id="${m.id}" role="switch" aria-checked="${m.on}" tabindex="0"></div>
+        </div>`).join('');
+      $$('#modsList .switch').forEach((s) => {
+        const toggle = () => {
+          const m = mods.find((x) => x.id === s.dataset.id);
+          m.on = !m.on;
+          localStorage.setItem('il_mods', JSON.stringify(Object.fromEntries(mods.map((x) => [x.id, x.on]))));
+          renderMods();
+        };
+        s.onclick = toggle;
+        s.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+      });
+    }
+    renderMods();
+
+    /* ---------- Launch ---------- */
+    const launchBtn = $('#launchBtn');
+    const prog = $('#prog');
+    let state = 'idle', timers = [];
+    function setProgress(p) { prog.querySelector('i').style.width = p + '%'; }
+    launchBtn.onclick = () => {
+      if (state === 'run') {
+        state = 'idle';
+        launchBtn.classList.remove('run');
+        launchBtn.textContent = 'Launch';
+        prog.classList.remove('show');
+        $('#statusPill').textContent = 'Online';
+        toast('Остановлено');
+        return;
+      }
+      if (state === 'busy') return;
+      state = 'busy';
+      launchBtn.classList.add('busy');
+      launchBtn.textContent = 'Verifying…';
+      prog.classList.add('show');
+      setProgress(0);
+      const steps = [
+        [200, 25, 'Checking integrity…'],
+        [900, 55, 'Loading modules…'],
+        [1700, 85, 'Injecting…'],
+        [2300, 100, 'Ready']
+      ];
+      steps.forEach(([t, p, label]) => timers.push(setTimeout(() => {
+        setProgress(p);
+        launchBtn.textContent = label;
+      }, t)));
+      timers.push(setTimeout(() => {
+        state = 'run';
+        launchBtn.classList.remove('busy');
+        launchBtn.classList.add('run');
+        launchBtn.textContent = 'Running · Stop';
+        $('#statusPill').textContent = 'Running';
+        toast('Лоадер запущен (демо)');
+        const la = $('#stLa');
+        la.textContent = String(+la.textContent + 1);
+      }, 2450));
+    };
+  })();
   </script>
 </body>
 </html>
