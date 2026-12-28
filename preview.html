@@ -15,8 +15,8 @@
       --muted: #8b8b95;
       --dim: #5a5a63;
       --accent: #e7e7ec;
-      --gold: #d6c27a;
-      --ok: #7fd4a0;
+      --gold: #7e7e88;
+      --ok: #cfcfd6;
       --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -68,7 +68,7 @@
       border-radius: 6px; cursor: pointer; display: grid; place-items: center;
     }
     .wc button:hover { background: rgba(255,255,255,.06); color: var(--text); }
-    .wc button.close:hover { background: #b4232f; color: #fff; }
+    .wc button.close:hover { background: rgba(255,255,255,.16); color: #fff; }
     .body { flex: 1; min-height: 0; position: relative; }
 
     /* ---------- Sign in ---------- */
@@ -168,7 +168,7 @@
       font-size: 11px; color: var(--muted); padding: 4px 10px; border-radius: 999px;
       border: 1px solid var(--line-2);
     }
-    .pill.ok { color: var(--ok); border-color: rgba(127,212,160,.3); }
+    .pill.ok { color: var(--ok); border-color: rgba(255,255,255,.18); }
     .view { display: none; flex: 1; min-height: 0; padding: 26px 28px; flex-direction: column; animation: fade .25s ease; }
     .view.active { display: flex; }
     @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -226,7 +226,7 @@
       transition: background .15s, box-shadow .2s, color .2s;
     }
     .btn-launch:hover { background: #1f1f25; box-shadow: 0 0 24px rgba(255,255,255,.1); }
-    .btn-launch.run { background: transparent; color: var(--ok); border-color: rgba(127,212,160,.35); }
+    .btn-launch.run { background: transparent; color: var(--ok); border-color: rgba(255,255,255,.28); }
     .btn-launch.busy { pointer-events: none; color: var(--muted); }
     .progress { width: 100%; height: 3px; border-radius: 3px; background: rgba(255,255,255,.07); overflow: hidden; margin-top: 10px; display: none; }
     .progress.show { display: block; }

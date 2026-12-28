@@ -106,7 +106,7 @@ impl LoaderApp {
         let close_resp = ui.interact(close_rect, ui.id().with("close"), Sense::click());
 
         let min_col = if min_resp.hovered() { Color32::WHITE } else { Color32::from_rgb(160, 162, 170) };
-        let close_col = if close_resp.hovered() { Color32::from_rgb(248, 113, 113) } else { Color32::from_rgb(160, 162, 170) };
+        let close_col = if close_resp.hovered() { Color32::WHITE } else { Color32::from_rgb(160, 162, 170) };
 
         ui.painter().text(min_rect.center(), egui::Align2::CENTER_CENTER, "—", FontId::proportional(14.0), min_col);
         ui.painter().text(close_rect.center(), egui::Align2::CENTER_CENTER, "×", FontId::proportional(18.0), close_col);
@@ -271,8 +271,6 @@ impl LoaderApp {
     fn draw_dashboard(&mut self, ui: &mut egui::Ui) {
         ui.add_space(12.0);
         ui.horizontal(|ui| {
-            ui.label(RichText::new("⚙").size(22.0).color(Color32::from_rgb(218, 200, 120)));
-            ui.add_space(4.0);
             ui.label(RichText::new("Workspace").size(24.0).strong().color(Color32::WHITE));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.label(RichText::new("Демо").size(12.0).color(Color32::from_rgb(155, 158, 166)));
@@ -419,7 +417,7 @@ impl LoaderApp {
                 if let Some((what, when)) = &self.copied_hint {
                     if when.elapsed().as_secs() < 2 {
                         ui.add_space(4.0);
-                        ui.label(RichText::new(format!("Copied {what}")).size(11.0).color(Color32::from_rgb(134, 239, 172)));
+                        ui.label(RichText::new(format!("Copied {what}")).size(11.0).color(Color32::from_rgb(200, 204, 212)));
                     }
                 }
             });
