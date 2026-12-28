@@ -1,0 +1,18 @@
+[package]
+name = "into-loared"
+version = "0.1.0"
+edition = "2021"
+description = "Лёгкий нативный лоадер на Rust в тёмном минималистичном дизайне"
+
+[dependencies]
+eframe = "0.29"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+sysinfo = "0.32"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
